@@ -2,6 +2,18 @@
 
 Two pages for the 3R course: **Import** uploads a CSV to a backend; **Results** shows what comes back as a table and a barplot. Every group runs this page from a pinned tag; groups never fork or edit it.
 
+## Code layout
+
+| File | Job |
+|---|---|
+| `app.py` | Entry point: page setup and navigation only |
+| `client.py` | Sends the CSV to the backend over HTTP; no Streamlit |
+| `transform.py` | Finds the table and the barplot columns in the JSON; pure functions |
+| `views/import_page.py` | The **Import** page |
+| `views/results.py` | The **Results** page |
+
+The pages link to each other by file path (`st.switch_page("views/results.py")`), so they never import each other.
+
 ## How it talks to the backend
 
 - `POST {BACKEND_URL}/predict` with the CSV in the multipart field `file`.

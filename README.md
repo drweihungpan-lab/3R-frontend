@@ -12,6 +12,19 @@ Two pages for the 3R course: **Import** uploads a CSV to a backend; **Results** 
 
 `BACKEND_URL` is the only setting. It defaults to `http://127.0.0.1:8000`; the image sets `http://backend:8000`, the backend's service name under Compose.
 
+## Run it with the reference backend
+
+`compose.yaml` builds both images: this frontend and the backend from a `device_analysis_demo` folder **next to** this one.
+
+```bash
+git clone https://github.com/drweihungpan-lab/3R-frontend.git
+git clone https://github.com/drweihungpan-lab/device_analysis_demo.git
+cd 3R-frontend
+docker compose up --build
+```
+
+Open <http://localhost:8501>, upload `../device_analysis_demo/data/device_counts.csv` on **Import**, and the app opens **Results**. Ports 8000 and 8501 must be free. `Ctrl+C`, then `docker compose down`, stops both.
+
 ## Use it from a Backend repo
 
 ```yaml

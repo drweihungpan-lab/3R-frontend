@@ -64,3 +64,25 @@ def test_backend_url_comes_from_one_variable(monkeypatch):
 
     monkeypatch.setenv("BACKEND_URL", "http://backend:8000/")
     assert backend_url() == "http://backend:8000"
+
+
+def test_barplot_uses_first_text_and_first_numeric_column():
+    from app import chart_columns
+
+    rows = [
+        {"device_id": "DEV-A", "mean_daily_count": 174.0, "nonzero_days": 9},
+        {"device_id": "DEV-B", "mean_daily_count": 209.94, "nonzero_days": 10},
+    ]
+    assert chart_columns(rows) == ("device_id", "mean_daily_count")
+
+
+def test_no_barplot_without_a_numeric_column():
+    from app import chart_columns
+
+    assert chart_columns(DEVICES["devices"]) is None
+
+
+def test_true_and_false_are_not_bar_heights():
+    from app import chart_columns
+
+    assert chart_columns([{"device_id": "DEV-A", "ok": True}]) is None

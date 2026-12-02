@@ -1,12 +1,14 @@
 # 3R Frontend
 
-One page for the 3R course: upload a CSV, the page sends it to a backend and shows what comes back. Every group runs this page from a pinned tag; groups never fork or edit it.
+Two pages for the 3R course: **Import** uploads a CSV to a backend; **Results** shows what comes back as a table and a barplot. Every group runs this page from a pinned tag; groups never fork or edit it.
 
 ## How it talks to the backend
 
 - `POST {BACKEND_URL}/predict` with the CSV in the multipart field `file`.
-- A JSON response is shown as a table (the first list of records it contains) and as raw JSON.
-- An error response shows its HTTP status and `detail`. A connection failure names the address it tried.
+- On success the app opens **Results**: a table of the first list of records in the JSON, a barplot of that table, and the raw JSON.
+- The barplot puts the first text column on the x-axis and the first numeric column as bar height. A table without both shows no barplot, with a note.
+- An error response stays on **Import** and shows its HTTP status and `detail`. A connection failure names the address it tried.
+- Results live in the browser session; reloading the page clears them.
 
 `BACKEND_URL` is the only setting. It defaults to `http://127.0.0.1:8000`; the image sets `http://backend:8000`, the backend's service name under Compose.
 

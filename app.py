@@ -1,4 +1,4 @@
-"""Upload a CSV to a backend over HTTP and show what it returns."""
+"""Upload a CSV to a backend over HTTP; show the answer as a table and a barplot."""
 
 import os
 
@@ -47,9 +47,26 @@ def first_table(body: object) -> list | None:
     return None
 
 
-def main() -> None:
-    st.set_page_config(page_title="CSV upload")
-    st.title("Send a CSV to the backend")
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def chart_columns(rows: list) -> tuple[str, str] | None:
+    """Return (label column, value column) for a barplot, or None.
+
+    The label column is the first column whose values are all text; the
+    value column is the first whose values are all numbers.
+    """
+    columns = list(rows[0]) if rows else []
+    label = next((c for c in columns if all(isinstance(r.get(c), str) for r in rows)), None)
+    value = next((c for c in columns if all(_is_number(r.get(c)) for r in rows)), None)
+    if label is None or value is None:
+        return None
+    return label, value
+
+
+def import_page() -> None:
+    st.title("Import")
     base_url = backend_url()
     st.caption(f"Backend: {base_url}{ENDPOINT}")
     upload = st.file_uploader("CSV file", type=["csv"])
@@ -59,11 +76,39 @@ def main() -> None:
         if not ok:
             st.error(result)
             return
-        table = first_table(result)
-        if table is not None:
-            st.dataframe(table, hide_index=True)
-        with st.expander("Raw response", expanded=table is None):
-            st.json(result)
+        st.session_state["result"] = result
+        st.session_state["file_name"] = upload.name
+        st.switch_page(RESULTS)
+
+
+def results_page() -> None:
+    st.title("Results")
+    if "result" not in st.session_state:
+        st.info("Upload a CSV on the Import page first.")
+        st.page_link(IMPORT, label="Go to Import", icon=":material/upload_file:")
+        return
+    result = st.session_state["result"]
+    st.caption(f"File: {st.session_state['file_name']}")
+    table = first_table(result)
+    if table is not None:
+        st.dataframe(table, hide_index=True)
+        columns = chart_columns(table)
+        if columns is None:
+            st.caption("No barplot: the table needs one text column and one numeric column.")
+        else:
+            label, value = columns
+            st.bar_chart(table, x=label, y=value)
+    with st.expander("Raw response", expanded=table is None):
+        st.json(result)
+
+
+IMPORT = st.Page(import_page, title="Import", icon=":material/upload_file:", url_path="import", default=True)
+RESULTS = st.Page(results_page, title="Results", icon=":material/bar_chart:", url_path="results")
+
+
+def main() -> None:
+    st.set_page_config(page_title="CSV upload")
+    st.navigation([IMPORT, RESULTS]).run()
 
 
 if __name__ == "__main__":
